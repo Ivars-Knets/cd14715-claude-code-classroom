@@ -11,44 +11,19 @@
  * - ESLint MCP: https://eslint.org/docs/latest/use/mcp
  */
 
-export const mcpServersConfig = {
-  /**
-   * GitHub MCP Server
-   * Provides tools for GitHub API operations
-   *
-   * TODO (DONE): Configure with:
-   * - type: 'stdio' as const
-   * - command: 'npx'
-   * - args: ['-y', '@modelcontextprotocol/server-github']
-   * - env: { GITHUB_PERSONAL_ACCESS_TOKEN: process.env.GITHUB_TOKEN || '' }
-   *
-   * Note: GITHUB_TOKEN is optional (recommended for private repos and higher rate limits).
-   * The GitHub MCP server expects GITHUB_PERSONAL_ACCESS_TOKEN as the env var name.
-   * We map our GITHUB_TOKEN from .env to this expected name.
-   */
-  github: {   
-    type: 'stdio' as const,
+export const mcpServersConfig: object = {
+  github: {
     command: 'npx',
     args: ['-y', '@modelcontextprotocol/server-github'],
     env: {
-      GITHUB_PERSONAL_ACCESS_TOKEN: process.env.GITHUB_TOKEN || ''
-    }
+      GITHUB_TOKEN: process.env.GITHUB_TOKEN || "",
+      GITHUB_PERSONAL_ACCESS_TOKEN: process.env.GITHUB_TOKEN || "",
+      GITHUB_TOOLSETS: "default,pull_requests",
+    },
   },
-
-  /**
-   * ESLint MCP Server
-   * Provides tools for linting and code quality analysis
-   *
-   * TODO (DONE): Configure with:
-   * - type: 'stdio' as const
-   * - command: 'npx'
-   * - args: ['-y', '@eslint/mcp@latest']
-   * - env: {}
-   */
   eslint: {
-    type: 'stdio' as const,
+    type: 'stdio',
     command: 'npx',
     args: ['-y', '@eslint/mcp@latest'],
-    env: {}
   }
 };

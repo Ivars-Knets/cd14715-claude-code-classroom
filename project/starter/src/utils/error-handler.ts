@@ -1,3 +1,5 @@
+import { Ora } from "ora";
+
 /**
  * Custom error class for review operations
  */
@@ -65,9 +67,10 @@ export type ErrorCode = typeof ErrorCodes[keyof typeof ErrorCodes];
 export async function withRetry<T>(
   fn: () => Promise<T>,
   maxRetries: number = 3,
-  delayMs: number = 1000
+  delayMs: number = 1000,
+  loadingSpinner: Ora
 ): Promise<T> {
-  // TODO: Implement retry logic with exponential backoff
+  // Implement retry logic with exponential backoff
   // Hints:
   // - Use a for loop from 1 to maxRetries
   // - Use try/catch to catch errors
@@ -75,8 +78,25 @@ export async function withRetry<T>(
   // - Add jitter: Math.random() * 100
   // - Use setTimeout wrapped in Promise for delay
   // - Throw ReviewError with ErrorCodes.RETRY_EXHAUSTED if all retries fail
-
-  throw new Error('Not implemented');
+  
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      loadingSpinner.info("Retry...");
+      if (attempt >= maxRetries) {
+        loadingSpinner.fail(`Operation failed after ${maxRetries} retries`);
+        throw new ReviewError(
+          `Operation failed after ${maxRetries} retries`,
+          ErrorCodes.RETRY_EXHAUSTED,
+          { maxRetries, lastError: error }
+        );
+      }
+      const backoffMs = delayMs * Math.pow(2, attempt - 1);
+      const jitterMs = Math.random() * 100;
+      await new Promise((resolve) => setTimeout(resolve, backoffMs + jitterMs));
+    }
+  }
 }
 
 /**
@@ -96,14 +116,27 @@ export async function withTimeout<T>(
   timeoutMs: number,
   errorMessage: string = 'Operation timed out'
 ): Promise<T> {
-  // TODO: Implement timeout wrapper using Promise.race
+  // Implement timeout wrapper using Promise.race
   // Hints:
   // - Use Promise.race to race fn() against a timeout promise
   // - The timeout promise should reject after timeoutMs milliseconds
   // - Throw ReviewError with ErrorCodes.AGENT_TIMEOUT on timeout
   // - Include timeoutMs in metadata
 
-  throw new Error('Not implemented');
+  
+  const timeout = (): Promise<T> => (
+    new Promise((resolve, reject) => setTimeout(() => reject('Operation timed out.'), timeoutMs) )
+  );
+  
+  return Promise.race([timeout(), fn()]).then((fn_res) => {
+    return fn_res;
+  }).catch((err) => {
+    throw new ReviewError(
+      err,
+      ErrorCodes.AGENT_TIMEOUT,
+      { timeoutMs }
+    );
+  });
 }
 
 /**

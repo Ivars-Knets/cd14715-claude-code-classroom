@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { AgentDefinition } from "@anthropic-ai/claude-agent-sdk";
 import { TEST_COVERAGE_ANALYZER_PROMPT } from "../prompts";
+import { TestCoverageResultJSONSchema } from "../types";
 
 type ModelType = "sonnet" | "haiku" | "opus";
 interface AgentFactoryOptions {
@@ -12,6 +13,6 @@ export function testCoverageAnalyzer(options: AgentFactoryOptions = {}): AgentDe
     description: "Test coverage analyst that evaluates test completeness and suggests specific test cases.",
     prompt: TEST_COVERAGE_ANALYZER_PROMPT,
     model: options.modelOverride || "inherit",
-    tools: ['Read', 'Grep', 'Glob'],
+    tools: ["mcp__eslint__*"],
   };
 }

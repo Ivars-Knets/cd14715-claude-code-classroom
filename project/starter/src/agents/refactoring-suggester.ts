@@ -12,6 +12,6 @@ export function refactoringSuggester(options: AgentFactoryOptions = {}): AgentDe
     description: "Refactoring specialist that can suggest effective code refactoring.",
     prompt: REFACTORING_SUGGESTER_PROMPT,
     model: options.modelOverride || "inherit",
-    tools: ['Skill', "mcp__github__*", "mcp__eslint__*"],
+    tools: ['Skill', "mcp__github__*", "mcp__eslint__*", 'Read', 'Grep', 'Glob'],
   };
 }

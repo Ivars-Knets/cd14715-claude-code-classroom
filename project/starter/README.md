@@ -40,7 +40,11 @@ cp .env.test.example .env.test
 **Edit `.env` with your settings:**
 ```bash
 # Your Anthropic API key
-ANTHROPIC_API_KEY=sk-ant-your-key-here
+ANTHROPIC_API_KEY=
+# or Your AWS Bedrock keys
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_REGION=
 
 # Model Configuration (REQUIRED)
 ANTHROPIC_MODEL=claude-sonnet-5
@@ -55,7 +59,7 @@ PROJECT_ROOT=/absolute/path/to/project/starter
 LOG_LEVEL=info
 
 # Integration test (optional)
-RUN_INTEGRATION_TESTS=1
+RUN_INTEGRATION_TESTS=0
 TEST_PR_OWNER=octocat
 TEST_PR_REPO=Hello-World
 TEST_PR_NUMBER=1
@@ -65,6 +69,10 @@ TEST_PR_NUMBER=1
 ```bash
 # Your Anthropic API key
 ANTHROPIC_API_KEY=
+# or Your AWS Bedrock keys
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_REGION=
 # Model Configuration (REQUIRED)
 ANTHROPIC_MODEL=claude-sonnet-5
 # GitHub Token (RECOMMENDED)
@@ -72,7 +80,7 @@ GITHUB_TOKEN=
 
 
 # ----- INTEGRATION TEST -----
-RUN_INTEGRATION_TESTS=0
+RUN_INTEGRATION_TESTS=1
 TEST_PR_OWNER=octocat
 TEST_PR_REPO=Hello-World
 TEST_PR_NUMBER=1

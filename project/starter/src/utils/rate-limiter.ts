@@ -65,7 +65,7 @@ export class RateLimiter {
     // 2. Wait for rate limit availability ( Use waitForRateLimit(estimatedTokens) helper )
     await this.waitForRateLimit(estimatedTokens);
     while (this.activeRequests >= this.config.maxConcurrent) {
-      console.log('Rate limit reached. Waiting ....');
+      console.info('Rate limit reached. Waiting ....');
       await this.waitForSlot();
     }
 

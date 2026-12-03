@@ -47,7 +47,7 @@
   
   <div class="summary">
     <div class="metric">
-      <div class="metric-value">55</div>
+      <div class="metric-value">88</div>
       <div class="metric-label">Overall Score</div>
     </div>
     <div class="metric">
@@ -59,7 +59,7 @@
       <div class="metric-label">Critical Issues</div>
     </div>
     <div class="metric">
-      <div class="metric-value">0</div>
+      <div class="metric-value">5</div>
       <div class="metric-label">Tests Needed</div>
     </div>
     <div class="metric">
@@ -72,25 +72,31 @@
   <ul>
       <li class="rec-high">
         <span class="priority">[HIGH]</span>
-        <strong>documentation-clarity</strong>: Separate each shell command from its inline explanatory text (currently concatenated with no delimiter, e.g. '$ mkdir ~/Hello-WorldCreates a directory...'). Put each command and its description on separate lines so the tutorial steps are readable and the commands are copy-pasteable.
-        <br><small>Files: README</small>
+        <strong>testing</strong>: Add a unit test suite for fixtures/clean-code.ts covering isValidEmail, sanitizeInput, and createUser (including the required-field and invalid-email validation branches, email lower-casing, and name sanitization integration). No tests currently exist for this file.
+        <br><small>Files: fixtures/clean-code.ts</small>
       </li>
     
       <li class="rec-medium">
         <span class="priority">[MEDIUM]</span>
-        <strong>documentation-structure</strong>: Consider formatting the shell walkthrough using Markdown fenced code blocks (and renaming to README.md if not already) to visually separate commands/output from prose, and add a short heading to introduce the git-setup tutorial section.
-        <br><small>Files: README</small>
+        <strong>bug-risk</strong>: Implement or explicitly stub the commented-out db.query call in saveUser so createUser does not silently behave as a no-op persistence operation; remove the resulting unused query/params variables.
+        <br><small>Files: fixtures/clean-code.ts</small>
+      </li>
+    
+      <li class="rec-medium">
+        <span class="priority">[MEDIUM]</span>
+        <strong>refactoring</strong>: Replace the custom Date.now()+Math.random() ID generator in generateId with crypto.randomUUID() for stronger uniqueness guarantees and less custom code to maintain.
+        <br><small>Files: fixtures/clean-code.ts</small>
       </li>
     
       <li class="rec-low">
         <span class="priority">[LOW]</span>
-        <strong>style</strong>: Add a trailing newline at the end of the file to follow standard POSIX text file conventions and avoid 'no newline at end of file' diff warnings.
-        <br><small>Files: README</small>
+        <strong>maintainability</strong>: Extract the inline validation checks in createUser into a dedicated validateCreateUserInput function, and consider injecting the persistence function (saveUser) as a parameter to decouple business logic from storage and improve testability.
+        <br><small>Files: fixtures/clean-code.ts</small>
       </li>
     </ul>
 
   <footer>
-    Generated at 2025-05-29T00:00:00Z • Duration: 45000ms
+    Generated at 2026-12-03T10:55:25.913Z • Duration: 209705ms
   </footer>
 </body>
 </html>

@@ -12,6 +12,6 @@ export function testCoverageAnalyzer(options: AgentFactoryOptions = {}): AgentDe
     description: "Test coverage analyst that evaluates test completeness and suggests specific test cases.",
     prompt: TEST_COVERAGE_ANALYZER_PROMPT,
     model: options.modelOverride || "inherit",
-    tools: ["mcp__eslint__*"],
+    tools: ["Skill", "mcp__eslint__*", 'Read', 'Grep', 'Glob'],
   };
 }

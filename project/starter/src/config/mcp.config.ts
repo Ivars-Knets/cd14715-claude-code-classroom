@@ -13,6 +13,7 @@
 
 export const mcpServersConfig: object = {
   github: {
+    type: 'stdio',
     command: 'npx',
     args: ['-y', '@modelcontextprotocol/server-github'],
     env: {

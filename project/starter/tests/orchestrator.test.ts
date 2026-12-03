@@ -57,7 +57,7 @@ const validReport: ReviewReport = {
   recommendations: [],
   metadata: {
     analyzedAt: '2026-01-01T00:00:00.000Z',
-    duration: 12,
+    duration: 0,
     agentVersions: {}
   }
 };
@@ -150,6 +150,8 @@ describe('CodeReviewOrchestrator', () => {
     });
 
     it('should return the aggregated ReviewReport', async () => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date(2026, 0, 1, 2, 0, 0, 0)); // so Date.now value could match metadata.analyzedAt
       mockQueryMessages({
         type: 'result',
         subtype: 'success',
@@ -184,14 +186,5 @@ describe('CodeReviewOrchestrator', () => {
       ).rejects.toThrow('Review Failed: error_during_execution');
     });
   });
-
-  // Moved to separate file
-  // describe('Integration', () => {
-  //   // These tests require actual API keys and should be skipped in CI
-  //   it('should review a real small PR', async () => {
-  //     // TODO: Test with a real public PR
-  //     // NOTE: Only run manually with valid API keys
-  //   });
-  // });
   
 });

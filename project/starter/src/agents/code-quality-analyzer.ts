@@ -12,6 +12,6 @@ export function codeQualityAnalyzer(options: AgentFactoryOptions = {}): AgentDef
     description: "Analysis specialist that analyzes code for security vulnerabilities, performance issues, and maintainability concerns.",
     prompt: CODE_QUALITY_ANALYZER_PROMPT,
     model: options.modelOverride || "inherit",
-    tools: ['Skill', 'ReportFindings', "mcp__github__*", "mcp__eslint__*"],
+    tools: ['Skill', "mcp__github__*", "mcp__eslint__*", 'Read', 'Grep', 'Glob'],
   };
 };

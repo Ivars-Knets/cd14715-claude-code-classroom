@@ -68,7 +68,7 @@ export async function withRetry<T>(
   fn: () => Promise<T>,
   maxRetries: number = 3,
   delayMs: number = 1000,
-  loadingSpinner: Ora
+  loadingSpinner?: Ora
 ): Promise<T> {
   // Implement retry logic with exponential backoff
   // Hints:
@@ -84,21 +84,21 @@ export async function withRetry<T>(
       return await fn();
     } catch (error) {
       if (attempt >= maxRetries) {
-        loadingSpinner.fail(`Operation failed after ${maxRetries} retries`);
+        loadingSpinner && loadingSpinner.fail(`Operation failed after ${maxRetries} retries`);
         throw new ReviewError(
           `Operation failed after ${maxRetries} retries`,
           ErrorCodes.RETRY_EXHAUSTED,
           { maxRetries, lastError: error }
         );
       }
-      loadingSpinner.info("Retry...");
+      loadingSpinner && loadingSpinner.info("Retry...");
       const backoffMs = delayMs * Math.pow(2, attempt - 1);
       const jitterMs = Math.random() * 100;
       await new Promise((resolve) => setTimeout(resolve, backoffMs + jitterMs));
     }
   }
 
-  loadingSpinner.fail(`Operation failed. After ${maxRetries} retries.`);
+  loadingSpinner && loadingSpinner.fail(`Operation failed. After ${maxRetries} retries.`);
   throw new ReviewError(
     `Operation failed. After ${maxRetries} retries`,
     ErrorCodes.RETRY_EXHAUSTED,
@@ -115,35 +115,39 @@ export async function withRetry<T>(
  * @param fn - Async function to wrap
  * @param timeoutMs - Timeout in milliseconds
  * @param errorMessage - Custom error message
+ * @param loadingSpinner - Optional. If provided, will output message if process times out.
  * @returns The result of the function if it completes before timeout
  * @throws ReviewError with AGENT_TIMEOUT code if timeout is reached
  */
 export async function withTimeout<T>(
-  fn: () => Promise<T>,
+  fn: (signal: AbortSignal) => Promise<T>,
   timeoutMs: number,
-  errorMessage: string = 'Operation timed out'
+  errorMessage: string = 'Operation timed out',  
+  loadingSpinner?: Ora
 ): Promise<T> {
-  // Implement timeout wrapper using Promise.race
-  // Hints:
-  // - Use Promise.race to race fn() against a timeout promise
-  // - The timeout promise should reject after timeoutMs milliseconds
-  // - Throw ReviewError with ErrorCodes.AGENT_TIMEOUT on timeout
-  // - Include timeoutMs in metadata
-
-  
-  const timeout = (): Promise<T> => (
-    new Promise((resolve, reject) => setTimeout(() => reject('Operation timed out.'), timeoutMs) )
-  );
-  
-  return Promise.race([timeout(), fn()]).then((fn_res) => {
-    return fn_res;
-  }).catch((err) => {
-    throw new ReviewError(
-      err,
-      ErrorCodes.AGENT_TIMEOUT,
-      { timeoutMs }
-    );
+  const controller = new AbortController();
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const work = Promise.resolve().then(() => fn(controller.signal));
+  const timeout = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      const timeoutError = new ReviewError(
+        errorMessage,
+        ErrorCodes.AGENT_TIMEOUT,
+        { timeoutMs }
+      );
+      reject(timeoutError);
+      controller.abort();
+      loadingSpinner?.fail(errorMessage);
+    }, timeoutMs);
   });
+
+  try {
+    return await Promise.race([work, timeout]);
+  } finally {
+    if (timeoutId !== undefined) {
+      clearTimeout(timeoutId);
+    }
+  }
 }
 
 /**

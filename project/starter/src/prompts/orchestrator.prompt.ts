@@ -65,7 +65,7 @@ export function buildOrchestratorPrompt(owner: string, repo: string, prNumber: n
         ],
         "metadata": {
           "analyzedAt": "ISO 8601 timestamp",
-          "duration": 0,
+          "duration": "milliseconds",
           "agentVersions": {
             "codeQualityAnalyzer": "version or model identifier",
             "testCoverageAnalyzer": "version or model identifier",
@@ -76,7 +76,8 @@ export function buildOrchestratorPrompt(owner: string, repo: string, prNumber: n
       Set totalFiles to the number of file reviews and overallScore to the arithmetic mean of their code-quality scores (0 if no files were analyzed).
       Count critical code-quality issues for criticalIssues; count critical- and high-priority untested paths for highPriorityTests; count all refactoring suggestions for refactoringOpportunities. 
       Base recommendations on aggregated findings, prioritize the most important actions, and include the affected file paths. 
-      Use a valid ISO 8601 timestamp for analyzedAt and elapsed milliseconds for duration. Identify agent versions/models only when known; do not make them up.
+      For metadata.analyzedAt and metadata.duration do not set a value, they will be set problematically after.
+      For metadata.agentVersions identify agent versions/models only when known; do not make them up.
       Validate the completed report against ReviewReportSchema before saving.
       Return the saved report itself as a valid JSON object matching ReviewReportSchema, with no markdown fences or additional commentary.
 

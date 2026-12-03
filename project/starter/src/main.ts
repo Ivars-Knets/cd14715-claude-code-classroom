@@ -1,10 +1,9 @@
 import * as dotenv from 'dotenv';
-
+import fs, { writeFile } from 'fs';
+import ora from 'ora';
 import { CodeReviewOrchestrator } from './orchestrator.js';
 import { ReportGenerator } from './utils/report-generator.js';
-import fs, { writeFile } from 'fs';
 import { ReviewReport } from './types/report-types.js';
-import ora from 'ora';
 
 // Load environment variables
 dotenv.config();
@@ -30,7 +29,7 @@ function generateReportName(owner: string, repo: string, prNum: number){
 async function main() {
   const [owner, repo, prStr] = process.argv.slice(2);
   console.log("------------");
-  console.log('Inputs : \n  Repo Owner -', owner, '\n  Repository -', repo, '\n  Pull request number -', prStr);
+  console.log('Inputs : \n  Repository Owner -', owner, '\n  Repository Name -', repo, '\n  Pull request number -', prStr);
   const inputValidationSpinner = ora('Validation ...').start();
 
   // Validate command line arguments
@@ -40,28 +39,28 @@ async function main() {
       typeof owner === "undefined" ? definedValuesCount-- : null;
       typeof repo === "undefined" ? definedValuesCount-- : null;
       typeof prStr === "undefined" ? definedValuesCount-- : null;
-      inputValidationSpinner.fail("Input Validation Error: Missing inputs. Expected 3 input values, received "+ definedValuesCount + " input values.");
+      inputValidationSpinner.fail(`Input Validation Error: Missing inputs. Received ${definedValuesCount} input values, expected 3 input values in a space separated list - "Repo Owner", "Repo Name", "PR number".`);
       return;
     }
     if ( typeof owner !== "string" ) {
-      inputValidationSpinner.fail('Input Validation Error: Value of "owner" is not a string.')
+      inputValidationSpinner.fail('Input Validation Error: Value of "Repo Owner" is not a string.')
       return;
     }
     if ( typeof repo !== "string" ) {
-      inputValidationSpinner.fail('Input Validation Error: Value of "repo" is not a string.')
+      inputValidationSpinner.fail('Input Validation Error: Value of "Repo Name" is not a string.')
       return;
     }
-    if ( isNaN(prStr) ) {
-      inputValidationSpinner.fail('Input Validation Error: Value of "prStr" is not a number.')
+    if ( isNaN(Number(prStr)) ) {
+      inputValidationSpinner.fail('Input Validation Error: Value of "PR number" is not a number.')
       return;
     } else {
       pr_number = Number(prStr);
       if ( pr_number < 0 ){
-        inputValidationSpinner.fail('Input Validation Error: Value of "prStr" is a negative number, should be positive.')
+        inputValidationSpinner.fail('Input Validation Error: Value of "PR number" is a negative number, should be positive.')
         return;
       }
       if ( !Number.isInteger(pr_number) ){
-        inputValidationSpinner.fail('Input Validation Error: Value of "prStr" is a decimal number, should be integer.')
+        inputValidationSpinner.fail('Input Validation Error: Value of "PR number" is a decimal number, should be integer.')
         return;
       }
     }
@@ -72,9 +71,7 @@ async function main() {
 
   // Validate authentication - using Anthropic API:
     const claudeKey = process.env.ANTHROPIC_API_KEY;
-    if (claudeKey !== undefined) {
-      authValidationSpinner.info("Using Anthropic API authentication.");
-    } else {        
+    if (claudeKey === undefined) {        
       authValidationSpinner.fail("Authentication Error: Anthropic API key is not set.");
       return;
     }
@@ -100,7 +97,7 @@ async function main() {
   try {
     console.log("------------"); 
     const orchestrator = new CodeReviewOrchestrator({
-      maxRetries: 3,
+      maxRetries: 2,
       retryDelayMs: 60000,
       estimatedTokens: 1000
     });

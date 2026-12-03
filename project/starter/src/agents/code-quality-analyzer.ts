@@ -1,7 +1,6 @@
 import "dotenv/config";
 import { AgentDefinition } from "@anthropic-ai/claude-agent-sdk";
-import { CODE_QUALITY_ANALYZER_PROMPT } from "../prompts";
-import { CodeQualityResultJSONSchema } from "../types";
+import { CODE_QUALITY_ANALYZER_PROMPT } from "../prompts/index.js";
 
 type ModelType = "sonnet" | "haiku" | "opus";
 interface AgentFactoryOptions {
@@ -14,6 +13,5 @@ export function codeQualityAnalyzer(options: AgentFactoryOptions = {}): AgentDef
     prompt: CODE_QUALITY_ANALYZER_PROMPT,
     model: options.modelOverride || "inherit",
     tools: ['Skill', 'ReportFindings', "mcp__github__*", "mcp__eslint__*"],
-    skills: ['javascript-best-practices'],
   };
 };

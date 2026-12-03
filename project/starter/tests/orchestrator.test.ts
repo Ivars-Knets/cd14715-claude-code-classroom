@@ -3,7 +3,6 @@ import { query } from '@anthropic-ai/claude-agent-sdk';
 import { CodeReviewOrchestrator } from '../src/orchestrator';
 import { ErrorCodes, ReviewError, RateLimiter } from '../src/utils';
 import type { ReviewReport } from '../src/types/report-types';
-import ora from 'ora';
 
 
 vi.mock('@anthropic-ai/claude-agent-sdk', () => ({
@@ -70,8 +69,6 @@ function mockQueryMessages(...messages: unknown[]): void {
   mockedQuery.mockReturnValue(result as ReturnType<typeof query>);
 }
 
-const oraSpinner = ora('Loading');
-
 
 describe('CodeReviewOrchestrator', () => {
   beforeEach(() => {
@@ -117,33 +114,35 @@ describe('CodeReviewOrchestrator', () => {
       mockQueryMessages({
         type: 'result',
         subtype: 'success',
-        structured_output: validReport,
-        loadingSpinner: oraSpinner
+        structured_output: validReport
       });
 
-      await new CodeReviewOrchestrator().reviewPullRequest('octocat', 'hello-world', 42, oraSpinner);
+      await new CodeReviewOrchestrator().reviewPullRequest('octocat', 'hello-world', 42);
 
       const [request] = mockedQuery.mock.calls[0]!;
+      expect(request).not.toBeUndefined();
       expect(request.prompt).toContain('octocat');
       expect(request.prompt).toContain('hello-world');
       expect(request.prompt).toContain('42');
-      expect(request.options.allowedTools).toContain('mcp__github__*');
-      expect(request.options.mcpServers).toHaveProperty('github');
+      expect(request.options).not.toBeUndefined();
+      expect(request.options?.allowedTools).toContain('mcp__github__*');
+      expect(request.options?.mcpServers).toHaveProperty('github');
     });
 
     it('should register all 3 subagents for parallel analysis', async () => {
       mockQueryMessages({
         type: 'result',
         subtype: 'success',
-        structured_output: validReport,
-        loadingSpinner: oraSpinner
+        structured_output: validReport
       });
 
-      await new CodeReviewOrchestrator().reviewPullRequest('octocat', 'hello-world', 42, oraSpinner);
+      await new CodeReviewOrchestrator().reviewPullRequest('octocat', 'hello-world', 42);
 
       const [request] = mockedQuery.mock.calls[0]!;
+      expect(request).not.toBeUndefined();
       expect(request.prompt).toContain('in parallel');
-      expect(request.options.agents).toEqual({
+      expect(request.options).not.toBeUndefined();
+      expect(request.options?.agents).toEqual({
         'code-quality-analyzer': { name: 'code-quality-analyzer' },
         'test-coverage-analyzer': { name: 'test-coverage-analyzer' },
         'refactoring-suggester': { name: 'refactoring-suggester' }
@@ -154,12 +153,11 @@ describe('CodeReviewOrchestrator', () => {
       mockQueryMessages({
         type: 'result',
         subtype: 'success',
-        structured_output: validReport,
-        loadingSpinner: oraSpinner
+        structured_output: validReport
       });
 
       await expect(
-        new CodeReviewOrchestrator().reviewPullRequest('octocat', 'hello-world', 42, oraSpinner)
+        new CodeReviewOrchestrator().reviewPullRequest('octocat', 'hello-world', 42)
       ).resolves.toEqual(validReport);
     });
 
@@ -167,12 +165,11 @@ describe('CodeReviewOrchestrator', () => {
       mockQueryMessages({
         type: 'result',
         subtype: 'success',
-        structured_output: { pullRequest: { owner: 'octocat' } },
-        loadingSpinner: oraSpinner
+        structured_output: { pullRequest: { owner: 'octocat' } }
       });
 
       await expect(
-        new CodeReviewOrchestrator().reviewPullRequest('octocat', 'hello-world', 42, oraSpinner)
+        new CodeReviewOrchestrator().reviewPullRequest('octocat', 'hello-world', 42)
       ).rejects.toMatchObject({
         name: 'ReviewError',
         code: ErrorCodes.STRUCTURED_OUTPUT_FAILED
@@ -183,17 +180,18 @@ describe('CodeReviewOrchestrator', () => {
       mockQueryMessages({ type: 'result', subtype: 'error_during_execution' });
 
       await expect(
-        new CodeReviewOrchestrator().reviewPullRequest('octocat', 'hello-world', 42, oraSpinner)
+        new CodeReviewOrchestrator().reviewPullRequest('octocat', 'hello-world', 42)
       ).rejects.toThrow('Review Failed: error_during_execution');
     });
   });
 
-  describe('Integration', () => {
-    // These tests require actual API keys and should be skipped in CI
-    it.skip('should review a real small PR', async () => {
-      // TODO: Test with a real public PR
-      // NOTE: Only run manually with valid API keys
-    });
-  });
+  // Moved to separate file
+  // describe('Integration', () => {
+  //   // These tests require actual API keys and should be skipped in CI
+  //   it('should review a real small PR', async () => {
+  //     // TODO: Test with a real public PR
+  //     // NOTE: Only run manually with valid API keys
+  //   });
+  // });
   
 });

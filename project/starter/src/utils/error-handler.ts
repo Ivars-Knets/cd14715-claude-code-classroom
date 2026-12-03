@@ -83,7 +83,6 @@ export async function withRetry<T>(
     try {
       return await fn();
     } catch (error) {
-      loadingSpinner.info("Retry...");
       if (attempt >= maxRetries) {
         loadingSpinner.fail(`Operation failed after ${maxRetries} retries`);
         throw new ReviewError(
@@ -92,11 +91,19 @@ export async function withRetry<T>(
           { maxRetries, lastError: error }
         );
       }
+      loadingSpinner.info("Retry...");
       const backoffMs = delayMs * Math.pow(2, attempt - 1);
       const jitterMs = Math.random() * 100;
       await new Promise((resolve) => setTimeout(resolve, backoffMs + jitterMs));
     }
   }
+
+  loadingSpinner.fail(`Operation failed. After ${maxRetries} retries.`);
+  throw new ReviewError(
+    `Operation failed. After ${maxRetries} retries`,
+    ErrorCodes.RETRY_EXHAUSTED,
+    { maxRetries }
+  );
 }
 
 /**

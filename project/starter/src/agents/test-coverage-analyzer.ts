@@ -1,7 +1,6 @@
 import "dotenv/config";
 import { AgentDefinition } from "@anthropic-ai/claude-agent-sdk";
-import { TEST_COVERAGE_ANALYZER_PROMPT } from "../prompts";
-import { TestCoverageResultJSONSchema } from "../types";
+import { TEST_COVERAGE_ANALYZER_PROMPT } from "../prompts/index.js";
 
 type ModelType = "sonnet" | "haiku" | "opus";
 interface AgentFactoryOptions {

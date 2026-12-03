@@ -1,13 +1,12 @@
 
 import { query } from '@anthropic-ai/claude-agent-sdk';
-
-import { buildOrchestratorPrompt } from './prompts'
-import { ReviewReport, ReviewReportSchema, ReviewReportJSONSchema } from './types/report-types';
-import { codeQualityAnalyzer, testCoverageAnalyzer, refactoringSuggester } from './agents';
-import { ErrorCodes, ReviewError, RateLimiter, withRateLimit, withRetry } from './utils';
-import type { RateLimiterConfig } from './utils/rate-limiter';
-import { mcpServersConfig } from './config/mcp.config';
 import ora from 'ora';
+import { buildOrchestratorPrompt } from './prompts/index.js'
+import { ReviewReport, ReviewReportSchema, ReviewReportJSONSchema } from './types/report-types.js';
+import { codeQualityAnalyzer, testCoverageAnalyzer, refactoringSuggester } from './agents/index.js';
+import { ErrorCodes, ReviewError, RateLimiter, withRateLimit, withRetry } from './utils/index.js';
+import type { RateLimiterConfig } from './utils/rate-limiter.js';
+import { mcpServersConfig } from './config/mcp.config.js';
 
 /**
  * Orchestrator configuration options
@@ -86,9 +85,10 @@ export class CodeReviewOrchestrator {
                 maxTurns: 15,
               },
             })) {
-              if (!loadingSpinner.isEnabled) {console.log('not enabled'); loadingSpinner.stop(); loadingSpinner.start(); }
-              if (!loadingSpinner.isSpinning) {console.log('not spinning'); loadingSpinner.stop(); loadingSpinner.start(); }
-              if (loadingSpinner.isSilent ) {console.log('is silent'); loadingSpinner.stop(); loadingSpinner.start(); }
+              if (!loadingSpinner.isSpinning) {
+                loadingSpinner.stop(); 
+                loadingSpinner.start(); 
+              }
               loadingSpinner.text = `Orchestrator working ... [${elapsed()}]`;
 
               // Check MCP server connection status on init
